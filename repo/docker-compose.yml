@@ -1,0 +1,52 @@
+version: '3.8'
+
+# 敏感配置通过 .env 文件注入（.env 已加入 .gitignore，请勿提交）
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: timer-db
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    env_file:
+      - .env
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-timer_db}
+    ports:
+      - "34646:3306"
+    volumes:
+      - ./backend/src/main/resources/db/schema.sql:/docker-entrypoint-initdb.d/init.sql
+      - mysql_data:/var/lib/mysql
+    networks:
+      - timer-network
+
+  backend:
+    build: ./backend
+    container_name: timer-backend
+    env_file:
+      - .env
+    environment:
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    ports:
+      - "53464:8080"
+    depends_on:
+      - db
+    networks:
+      - timer-network
+
+  web-admin:
+    build: ./frontend/web-admin
+    container_name: timer-web-admin
+    ports:
+      - "33464:80"
+    depends_on:
+      - backend
+    networks:
+      - timer-network
+
+networks:
+  timer-network:
+    driver: bridge
+
+volumes:
+  mysql_data:

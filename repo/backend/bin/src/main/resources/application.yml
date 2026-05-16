@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: timer-backend
+  datasource:
+    url: jdbc:mysql://localhost:3306/${MYSQL_DATABASE:timer_db}?useUnicode=true&characterEncoding=UTF-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      id-type: auto
+
+server:
+  port: 8080
+
+logging:
+  level:
+    org.springframework.security: TRACE
+    org.springframework.web: DEBUG
